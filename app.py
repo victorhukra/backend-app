@@ -6,14 +6,7 @@ from auth import login_required
 from database.connection import close_connection
 from controllers.produto_controller import inserir_produto, obter_produto_por_id, obter_produtos
 
-from controllers.usuario_controller import (
-    cadastrar_usuario,
-    encerrar_sessao,
-    iniciar_sessao,
-    obter_usuarios,
-    obter_perfil_usuario,
-    verificar_sessao,
-)
+from controllers.usuario_controller import cadastrar_usuario, encerrar_sessao, iniciar_sessao, obter_usuarios, obter_perfil_usuario, verificar_sessao
 
 app = Flask(__name__)
 
@@ -21,6 +14,12 @@ app = Flask(__name__)
 app.secret_key = os.environ.get("FLASK_SECRET_KEY") or secrets.token_hex(32)
 
 app.teardown_appcontext(close_connection)
+
+
+@app.errorhandler(500)
+def erro_interno(_error):
+    return jsonify({"erro": "Erro interno do servidor"}), 500
+
 
 @app.route("/")
 def index():
@@ -94,6 +93,5 @@ def excluir_sessao_api():
     return encerrar_sessao()
 
 
-
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=3000, debug=True)
+    app.run(host="0.0.0.0", port=3000, debug=False)

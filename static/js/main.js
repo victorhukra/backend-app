@@ -127,17 +127,20 @@ async function pesquisarProdutos() {
         const produtos = await buscarProdutos(nome, paginaProdutos);
         const lista = document.getElementById("resultados-produtos");
 
-        lista.innerHTML = "";
+        lista.textContent = "";
 
         produtos.forEach(produto => {
             const item = document.createElement("li");
 
-            item.innerHTML = `
-                <strong>ID: ${produto.id}</strong><br>
-                <strong>${produto.nome}</strong><br>
-                ${produto.descricao}<br>
-                R$ ${produto.preco}
-            `;
+            const identificador = document.createElement("strong");
+            identificador.textContent = `ID: ${produto.id}`;
+
+            const nome = document.createElement("strong");
+            nome.textContent = produto.nome;
+
+            item.append(identificador, document.createElement("br"), nome);
+            item.append(document.createElement("br"), document.createTextNode(produto.descricao || ""));
+            item.append(document.createElement("br"), document.createTextNode(`R$ ${produto.preco}`));
 
             lista.appendChild(item);
         });
@@ -186,12 +189,18 @@ async function pesquisarProdutoPorId() {
     try {
         const produto = await buscarProdutoPorId(id);
 
-        document.getElementById("resultado-produto-id").innerHTML = `
-            <strong>ID: ${produto.id}</strong><br>
-            <strong>${produto.nome}</strong><br>
-            ${produto.descricao}<br>
-            R$ ${produto.preco}
-        `;
+        const resultado = document.getElementById("resultado-produto-id");
+        resultado.textContent = "";
+
+        const identificador = document.createElement("strong");
+        identificador.textContent = `ID: ${produto.id}`;
+
+        const nome = document.createElement("strong");
+        nome.textContent = produto.nome;
+
+        resultado.append(identificador, document.createElement("br"), nome);
+        resultado.append(document.createElement("br"), document.createTextNode(produto.descricao || ""));
+        resultado.append(document.createElement("br"), document.createTextNode(`R$ ${produto.preco}`));
 
     } catch (erro) {
         document.getElementById("resultado-produto-id").textContent =
@@ -212,15 +221,14 @@ async function pesquisarUsuarios() {
         const usuarios = await buscarUsuarios(nome, paginaUsuarios);
         const lista = document.getElementById("resultados-usuarios");
 
-        lista.innerHTML = "";
+        lista.textContent = "";
 
         usuarios.forEach(usuario => {
             const item = document.createElement("li");
 
-            item.innerHTML = `
-                <strong>${usuario.nome}</strong><br>
-                ${usuario.email}
-            `;
+            const nome = document.createElement("strong");
+            nome.textContent = usuario.nome;
+            item.append(nome, document.createElement("br"), document.createTextNode(usuario.email));
 
             const botao = document.createElement("button");
             botao.textContent = "Ver perfil";
@@ -284,16 +292,23 @@ async function mostrarPerfil(id) {
         const usuario = await buscarPerfil(id);
         const resultado = document.getElementById("resultado-usuario-id");
 
-        resultado.innerHTML = `
-            <strong>${usuario.nome}</strong><br>
-            ${usuario.email}<br><br>
-            <strong>Produtos:</strong>
-        `;
+        resultado.textContent = "";
+
+        const nome = document.createElement("strong");
+        nome.textContent = usuario.nome;
+
+        const tituloProdutos = document.createElement("strong");
+        tituloProdutos.textContent = "Produtos:";
+
+        resultado.append(nome, document.createElement("br"));
+        resultado.append(document.createTextNode(usuario.email), document.createElement("br"), document.createElement("br"));
+        resultado.append(tituloProdutos);
 
         usuario.produtos.forEach(produto => {
-            resultado.innerHTML += `
-                <br>ID: ${produto.id} - ${produto.nome} - R$ ${produto.preco}
-            `;
+            resultado.append(
+                document.createElement("br"),
+                document.createTextNode(`ID: ${produto.id} - ${produto.nome} - R$ ${produto.preco}`)
+            );
         });
 
     } catch (erro) {
