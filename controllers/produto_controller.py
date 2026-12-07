@@ -1,3 +1,5 @@
+import bleach
+
 from flask import jsonify, request, session
 from models.produto import criar_produto, listar_produtos, buscar_produto_por_id
 
@@ -45,6 +47,12 @@ def inserir_produto():
     if not 0 < preco <= 99999999.99:
         return jsonify({"erro": "O preço deve ser maior que zero e não pode ultrapassar 99999999.99."}), 400
 
-    produto_id = criar_produto(nome.strip(), descricao.strip(), preco, session["usuario_id"])
+    nome = bleach.clean(nome.strip())
+    descricao = bleach.clean(descricao.strip())
+
+    if len(nome) > 150 or len(descricao) > 10000:
+        return jsonify({"erro": "O nome ou a descrição ultrapassa o tamanho permitido após a sanitização."}), 400
+
+    produto_id = criar_produto(nome, descricao, preco, session["usuario_id"])
 
     return jsonify({"id": produto_id, "mensagem": "Produto foi cadastrado com sucesso!"}), 201
