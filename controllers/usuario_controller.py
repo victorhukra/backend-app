@@ -1,5 +1,5 @@
 import re
-
+import bleach
 from flask import jsonify, request, session
 from mysql.connector.errors import IntegrityError
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -58,8 +58,12 @@ def cadastrar_usuario():
 
     senha_hash = generate_password_hash(senha)
 
+    nome = bleach.clean(nome.strip())
+    if len(nome) > 100:
+        return jsonify({"erro": "Informe um nome com até 100 caracteres."}), 400
+
     try:
-        usuario_id = criar_usuario(nome.strip(), email, senha_hash)
+        usuario_id = criar_usuario(nome, email, senha_hash)
     except IntegrityError:
         # Protege também contra duas requisições concorrentes para o mesmo e-mail.
         return jsonify({"erro": "Já existe um usuário cadastrado com este e-mail."}), 409
@@ -76,7 +80,7 @@ def iniciar_sessao():
     email = dados.get("email")
     senha = dados.get("senha")
 
-    if not isinstance(email, str) or not email.strip() or len(email.strip()) > 150:
+    if not isinstance(email, str) or not email.strip() or len(email.strip()) > 100:
         return jsonify({"erro": "Informe um endereço de e-mail válido."}), 400
 
     if not isinstance(senha, str) or not senha:

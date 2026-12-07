@@ -2,6 +2,9 @@ import os
 import secrets
 
 from flask import Flask, jsonify, request, send_from_directory
+from flask_limiter import Limiter
+from flask_limiter.util import get_remote_address
+from werkzeug.exceptions import HTTPException
 from auth import login_required
 from database.connection import close_connection
 from controllers.produto_controller import inserir_produto, obter_produto_por_id, obter_produtos
@@ -15,9 +18,20 @@ app.secret_key = os.environ.get("FLASK_SECRET_KEY") or secrets.token_hex(32)
 
 app.teardown_appcontext(close_connection)
 
+# Limita requisições por endereço IP
+limiter = Limiter(
+    get_remote_address,
+    app=app,
+    default_limits=["200 per day", "60 per hour"]
+)
 
-@app.errorhandler(500)
-def erro_interno(_error):
+
+@app.errorhandler(Exception)
+def tratar_excecao(erro):
+    if isinstance(erro, HTTPException):
+        return jsonify({"erro": erro.description}), erro.code
+
+    app.logger.error(f"Ocorreu um erro: {str(erro)}")
     return jsonify({"erro": "Erro interno do servidor"}), 500
 
 
